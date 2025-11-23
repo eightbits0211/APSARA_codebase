@@ -1,16 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import {
   AppBar, Toolbar, IconButton, Typography, Box, Badge,
-  InputBase, Menu, MenuItem, Button, Grid, Drawer,
+  Menu, MenuItem, Button, Grid, Drawer,
   Dialog, DialogTitle, DialogContent, Rating, TextField, Container, useTheme, useMediaQuery
 } from '@mui/material';
-import SearchIcon from '@mui/icons-material/Search';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import AccountCircle from '@mui/icons-material/AccountCircle';
 import HistoryIcon from '@mui/icons-material/History';
 import FilterListIcon from '@mui/icons-material/FilterList';
-import axios from 'axios';
 import DeleteIcon from '@mui/icons-material/Delete';
+import AddIcon from '@mui/icons-material/Add';
+import RemoveIcon from '@mui/icons-material/Remove';
+import axios from 'axios';
 import SearchAutocomplete from "./SearchAutocomplete";
 import ProductCard from "./ProductCard";
 import FilterSidebar from "./FilterSidebar";
@@ -136,7 +137,7 @@ export default function CustomerDashboard() {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       {/* AppBar */}
-      <AppBar position="sticky" elevation={0} sx={{ zIndex: theme.zIndex.drawer + 1 }}>
+      <AppBar position="sticky" elevation={0} sx={{ zIndex: theme.zIndex.drawer + 0 }}>
         <Toolbar>
           <Typography variant="h6" sx={{ fontWeight: 'bold', letterSpacing: 1, display: { xs: 'none', sm: 'block' } }}>
             Apsara
@@ -264,7 +265,24 @@ export default function CustomerDashboard() {
   );
 }
 
+// Cart Drawer Component with Quantity Editing
 function CartDrawerContent({ cart, setCart, onCheckout }) {
+  const handleIncrement = (itemId) => {
+    setCart(cart.map(item =>
+      item.itemId === itemId && item.qty < item.max
+        ? { ...item, qty: item.qty + 1 }
+        : item
+    ));
+  };
+
+  const handleDecrement = (itemId) => {
+    setCart(cart.map(item =>
+      item.itemId === itemId && item.qty > 1
+        ? { ...item, qty: item.qty - 1 }
+        : item
+    ));
+  };
+
   return (
     <Box sx={{ width: 350, p: 3, display: 'flex', flexDirection: 'column', height: '100%' }}>
       <Typography variant="h5" gutterBottom fontWeight="bold">Your Cart</Typography>
@@ -273,14 +291,38 @@ function CartDrawerContent({ cart, setCart, onCheckout }) {
           <Typography color="text.secondary">Your cart is empty.</Typography>
         ) : (
           cart.map(c => (
-            <Box key={c.itemId} sx={{ mb: 2, p: 2, bgcolor: 'background.default', borderRadius: 2, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <Box>
-                <Typography variant="subtitle1" fontWeight="600">{c.name}</Typography>
-                <Typography variant="body2" color="text.secondary">₹{c.price} x {c.qty}</Typography>
+            <Box key={c.itemId} sx={{ mb: 2, p: 2, bgcolor: 'background.default', borderRadius: 2 }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
+                <Box>
+                  <Typography variant="subtitle1" fontWeight="600">{c.name}</Typography>
+                  <Typography variant="body2" color="text.secondary">₹{c.price} each</Typography>
+                </Box>
+                <IconButton color="error" size="small" onClick={() => setCart(cart.filter(item => item.itemId !== c.itemId))}>
+                  <DeleteIcon />
+                </IconButton>
               </Box>
-              <IconButton color="error" onClick={() => setCart(cart.filter(item => item.itemId !== c.itemId))}>
-                <DeleteIcon />
-              </IconButton>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <IconButton
+                  size="small"
+                  onClick={() => handleDecrement(c.itemId)}
+                  disabled={c.qty <= 1}
+                  sx={{ border: '1px solid #ddd' }}
+                >
+                  <RemoveIcon fontSize="small" />
+                </IconButton>
+                <Typography sx={{ minWidth: 40, textAlign: 'center', fontWeight: 600 }}>{c.qty}</Typography>
+                <IconButton
+                  size="small"
+                  onClick={() => handleIncrement(c.itemId)}
+                  disabled={c.qty >= c.max}
+                  sx={{ border: '1px solid #ddd' }}
+                >
+                  <AddIcon fontSize="small" />
+                </IconButton>
+                <Typography variant="body2" color="text.secondary" sx={{ ml: 'auto' }}>
+                  Subtotal: ₹{c.price * c.qty}
+                </Typography>
+              </Box>
             </Box>
           ))
         )}
@@ -295,6 +337,7 @@ function CartDrawerContent({ cart, setCart, onCheckout }) {
   );
 }
 
+// Order History Dialog
 function OrderHistoryDialog({ open, onClose }) {
   const [orders, setOrders] = useState([]);
   const userId = localStorage.getItem('userId');
@@ -334,6 +377,7 @@ function OrderHistoryDialog({ open, onClose }) {
   );
 }
 
+// Customer Profile Dialog
 function CustomerProfileDialog({ open, onClose }) {
   const [profile, setProfile] = useState(null);
   const userId = localStorage.getItem('userId');
@@ -362,6 +406,7 @@ function CustomerProfileDialog({ open, onClose }) {
   );
 }
 
+// Product Detail Dialog
 function ProductDetailDialog({ open, onClose, product, userId, onAddToCart }) {
   const [reviews, setReviews] = useState([]);
   const [rating, setRating] = useState(0);
@@ -385,7 +430,6 @@ function ProductDetailDialog({ open, onClose, product, userId, onAddToCart }) {
       });
       setRating(0);
       setReviewText("");
-      // refresh
       const updated = await axios.get(`${process.env.REACT_APP_API_URL}/items/${product._id}`);
       setReviews(updated.data.reviews || []);
     } catch (e) {
@@ -437,6 +481,7 @@ function ProductDetailDialog({ open, onClose, product, userId, onAddToCart }) {
   );
 }
 
+// Checkout Dialog
 function CheckoutDialog({ open, onClose, cart, total, onProceedToPayment }) {
   const [step, setStep] = useState(0);
   const [address, setAddress] = useState('');

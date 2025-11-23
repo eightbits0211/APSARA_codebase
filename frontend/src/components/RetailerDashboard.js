@@ -5,6 +5,7 @@ import RetailerStorefront from "./RetailerStorefront";
 import RetailerOrdersPlaced from "./RetailerOrdersPlaced";
 import RetailerOrdersSales from "./RetailerOrdersSales";
 import RetailerPlaceOrder from "./RetailerPlaceOrder";
+import RetailerReviews from "./RetailerReviews";
 import Navbar from "./Navbar";
 
 export default function RetailerDashboard() {
@@ -21,6 +22,7 @@ export default function RetailerDashboard() {
             <Tab label="My Storefront" />
             <Tab label="Place Orders (Wholesale)" />
             <Tab label="My Orders" />
+            <Tab label="Customer Feedback" />
           </Tabs>
         </Paper>
 
@@ -29,6 +31,7 @@ export default function RetailerDashboard() {
         {tab === 2 && <RetailerStorefront />}
         {tab === 3 && <RetailerPlaceOrder />}
         {tab === 4 && <RetailerOrdersPlaced />}
+        {tab === 5 && <RetailerReviews />}
       </Container>
     </Box>
   );

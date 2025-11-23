@@ -235,7 +235,7 @@ router.patch('/:id/status', async (req, res) => {
 
         // Try to find an existing retailer item by case-insensitive name match
         const nameRegex = new RegExp(`^${escapeRegExp(String(whItem.name || "")).trim()}$`, 'i');
-        let retailerItem = await Item.findOne({ seller: order.retailer, name: { $regex: nameRegex }, type: 'retailer' });
+        let retailerItem = await Item.findOne({ seller: order.retailer, name: { $regex: nameRegex }, type: 'retailer_stock' });
 
         if (retailerItem) {
           // Merge: increase existing retailer item's quantity
@@ -253,7 +253,7 @@ router.patch('/:id/status', async (req, res) => {
             description: whItem.description,
             category: whItem.category,
             seller: order.retailer,
-            type: 'retailer' // Visible to customers
+            type: 'retailer_stock' // Go to Warehouse first
           });
           await newItem.save();
         }
